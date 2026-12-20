@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>КЦ WhoCpa: апрув будь-якою ціною</title>
-<meta name="claude:search" content="Браузерна міні-гра, симулятор кол-центру: гравець розбирає ліди від медіабаєрів, тобто дзвонить нормальним, а треш, дублі й ліди з чужого ГЕО відсіює на швидкість. Яскравий жовто-чорний комікс-інтерфейс з персонажами баєрів, саркастичним чатом, випадковими подіями та підсумковим званням. Схоже на аркадний сортувальник чи тайм-менеджмент гру.">
+<meta name="claude:search" content="Браузерна міні-гра, симулятор кол-центру: гравець розбирає ліди від медіабаєрів, тобто дзвонить нормальним, а треш, дублі й ліди з чужого ГЕО відсіює на швидкість. У кожного баєра своя жартівлива фішка: звуки тварин, космічний інтерфейс, каталог товарів, дзвінок керівнику, кіт на клавіатурі. Яскравий жовто-чорний комікс-інтерфейс із саркастичним чатом, подіями та званням наприкінці.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffd23f,#17140c);--pan:light-dark(#fffdf4,#241f14);--ink:light-dark(#17130b,#fff3cf);
---line:light-dark(#17130b,#5a4f33);--acc:#ff4d2e;--y:#ffd23f;--blue:#2f6bff;--mut:light-dark(#6b6250,#b5a985);--ok:#1c8f4e}
+--line:light-dark(#17130b,#5a4f33);--soft:light-dark(#fff3cf,#332b1b);--acc:#ff4d2e;--y:#ffd23f;--blue:#2f6bff;--mut:light-dark(#6b6250,#b5a985);--ok:#1c8f4e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh;transition:background .4s}
 h1,h2,h3{font-family:Unbounded,Rubik,sans-serif;line-height:1.05;margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -25,8 +25,9 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .meter{width:110px;height:10px;border-radius:6px;background:#3a3322;overflow:hidden;margin-top:5px}
 .meter i{display:block;height:100%;background:var(--y);transition:width .2s}
 #moodBar.low,#enBar.low{background:var(--acc)}
-#coffee{background:var(--y);color:#17130b;border:0;border-radius:10px;padding:8px 14px;font-weight:700;min-height:44px}
-#coffee:disabled{opacity:.45;cursor:default}
+.hbtn{background:var(--y);color:#17130b;border:0;border-radius:10px;padding:8px 14px;font-weight:700;min-height:44px}
+.hbtn.ghost{background:transparent;color:#ffd23f;border:2px solid #5a4f33}
+.hbtn:disabled{opacity:.45;cursor:default}
 .game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr);gap:16px;max-width:1240px;margin:0 auto;padding:16px}
 .pan{background:var(--pan);border:2.5px solid var(--line);border-radius:16px;box-shadow:5px 5px 0 var(--line);padding:14px;display:flex;flex-direction:column}
 .pan h2{font-size:15px;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px}
@@ -44,7 +45,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .desk{gap:12px}
 .op{display:flex;gap:14px;align-items:center}
 .op svg{width:84px;height:84px;flex:none}
-.bubble{background:light-dark(#fff3cf,#332b1b);border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:15px;position:relative}
+.bubble{background:var(--soft);border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:15px}
 #res.good{background:#d8f5e3;color:#0e3d22}#res.bad{background:#ffd9d1;color:#5a1408}
 .card{border:2.5px dashed var(--line);border-radius:14px;padding:12px 14px;min-height:190px}
 .card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:8px 0 0}
@@ -52,7 +53,13 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .card dd{margin:0;font-weight:500;overflow-wrap:anywhere}
 .card .who{display:flex;gap:10px;align-items:center}
 .card .who small{color:var(--mut)}
+.linkish{background:none;border:0;padding:0;font-weight:500;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .tag{display:inline-block;font:700 13px Rubik;padding:1px 7px;border-radius:6px;background:#17130b;color:#ffd23f}
+.extra{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.extra button{border:2px solid var(--line);background:var(--y);color:#17130b;border-radius:10px;padding:8px 12px;font-weight:700;min-height:44px;font-size:14px}
+.extra button:disabled{opacity:.45}
+.vibe-note{font-size:13px;color:#7df9ff;margin:0 0 6px}
+.actwrap{position:relative}
 .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .acts button{min-height:62px;border:2.5px solid var(--line);border-radius:12px;background:var(--pan);font-weight:700;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:3px 3px 0 var(--line);transition:transform .06s}
 .acts button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
@@ -60,27 +67,49 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .acts .call{background:var(--ok);color:#fff}
 .acts .trash{background:var(--acc);color:#fff}
 .acts button:disabled{opacity:.4}
+#prank{font-size:13px;color:var(--acc);margin:6px 0 0;min-height:1em;font-weight:500}
+#cat{position:absolute;inset:-6px;background:color-mix(in srgb,var(--pan) 85%,transparent);border-radius:14px;display:none;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;z-index:2}
+#cat.show{display:flex}
+#cat svg{width:120px;height:64px}
 .recent{font-size:14px;color:var(--mut)}
 .recent ol{margin:4px 0 0;padding-left:20px;columns:2;column-gap:20px}
 .recent li{break-inside:avoid;overflow-wrap:anywhere}
 #chat{display:flex;flex-direction:column;gap:8px;overflow:auto;max-height:calc(100vh - 150px)}
 .msg{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px;animation:pop .25s}
-.msg div{background:light-dark(#fff3cf,#332b1b);border-radius:4px 12px 12px 12px;padding:6px 10px;font-size:15px}
+.msg div{background:var(--soft);border-radius:4px 12px 12px 12px;padding:6px 10px;font-size:15px}
 .msg b{display:block;font-size:13px}
-.msg.sys div{background:#17130b;color:#ffd23f}
 #event{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:#17130b;color:#fff3cf;border:3px solid var(--y);border-radius:16px;padding:12px 16px;z-index:5;box-shadow:6px 6px 0 var(--acc);display:none}
 #event h3{color:var(--y);font-size:17px;margin-bottom:4px}
 #event .meter{width:100%;margin-top:8px}
+#stamp{position:fixed;left:50%;top:42%;z-index:30;pointer-events:none;display:none;text-align:center;overflow-wrap:anywhere;max-width:min(92vw,720px);
+ background:#fffdf4;color:var(--acc);border:6px solid var(--acc);border-radius:14px;padding:14px 24px;font:800 clamp(22px,4.2vw,42px)/1.1 Unbounded,sans-serif;box-shadow:8px 8px 0 #17130b}
+#stamp.show{display:block;animation:stamp .35s cubic-bezier(.2,1.6,.4,1) both}
+#stamp.blue{color:var(--blue);border-color:var(--blue)}#stamp.green{color:var(--ok);border-color:var(--ok)}
+@keyframes stamp{from{transform:translate(-50%,-50%) rotate(-8deg) scale(2.2);opacity:0}to{transform:translate(-50%,-50%) rotate(-8deg) scale(1);opacity:1}}
+#stamp{transform:translate(-50%,-50%) rotate(-8deg)}
 .ov{position:fixed;inset:0;background:var(--bg);z-index:10;overflow:auto;display:none}
 .ov.show{display:block}
-.poster{max-width:1000px;margin:0 auto;padding:clamp(20px,5vw,56px) 16px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center}
+.modal{background:rgba(10,8,4,.6);z-index:15}
+.modal.show{display:flex;align-items:flex-start;justify-content:center;padding:clamp(12px,5vh,60px) 12px}
+.mbox{background:var(--pan);color:var(--ink);border:3px solid #17130b;border-radius:18px;box-shadow:8px 8px 0 #17130b;padding:20px;width:min(760px,100%)}
+.mbox h2{font-size:clamp(22px,3.5vw,30px);margin-bottom:8px}
+.mbox p{margin:0 0 14px}
+.choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.choice button{min-height:96px;border:3px solid #17130b;border-radius:14px;font:800 clamp(16px,2.6vw,22px)/1.15 Unbounded,sans-serif;box-shadow:5px 5px 0 #17130b;padding:10px}
+.choice .a{background:var(--acc);color:#fff}.choice .b{background:var(--y);color:#17130b}
+.catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0 16px}
+.catalog div{border:2px solid var(--line);border-radius:12px;padding:10px;font-size:14px;background:var(--soft)}
+.catalog svg{width:100%;height:70px;display:block}
+.catalog b{display:block;margin-top:6px}
+.catalog s{color:var(--mut)}
+.catalog em{color:var(--acc);font-style:normal;font-weight:700}
+.poster{max-width:1040px;margin:0 auto;padding:clamp(20px,5vw,56px) 16px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center}
 .poster h1{font-size:clamp(34px,6vw,58px);font-weight:800}
 .poster .sub{font-size:18px;margin:14px 0 22px;max-width:46ch}
 .big{background:#17130b;color:#ffd23f;border:0;border-radius:14px;padding:16px 28px;font:800 18px Unbounded,sans-serif;box-shadow:5px 5px 0 var(--acc);min-height:56px}
 .big.alt{background:var(--pan);color:var(--ink);border:2.5px solid var(--line);box-shadow:5px 5px 0 var(--line)}
-.hero{position:relative}
-.hero svg.opbig{width:100%;max-width:340px;display:block;margin:0 auto}
-.cast{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.hero svg{width:100%;max-width:320px;display:block;margin:0 auto}
+.cast{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .cast div{background:var(--pan);border:2.5px solid var(--line);border-radius:14px;padding:12px;box-shadow:4px 4px 0 var(--line);font-size:14px}
 .cast b{display:block;font-size:16px;margin-top:6px}
 .cast em{display:block;color:var(--mut);font-style:normal;margin-top:4px}
@@ -96,15 +125,23 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .endbox .rank{font-size:clamp(28px,5vw,46px);font-weight:800;margin:6px 0 10px}
 .btns{display:flex;flex-wrap:wrap;gap:12px}
 #copied{color:var(--mut);align-self:center}
+/* Віт: галактичний вайбкод-режим */
+body.galaxy{--bg:#070a1f;--pan:rgba(22,16,66,.78);--ink:#ecebff;--line:#7df9ff;--soft:rgba(125,249,255,.1);--mut:#a9a6e0;
+ background:radial-gradient(1.5px 1.5px at 12% 22%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 33% 71%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 58% 14%,#ffd6ff 50%,transparent 51%),radial-gradient(1px 1px at 77% 46%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 89% 84%,#bff 50%,transparent 51%),radial-gradient(1px 1px at 45% 92%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 5% 60%,#fff 50%,transparent 51%),radial-gradient(ellipse at 75% 15%,#4b1d8f,transparent 55%),radial-gradient(ellipse at 15% 85%,#0b4f72,transparent 55%),#070a1f;background-size:240px 240px,300px 300px,420px 420px,200px 200px,360px 360px,260px 260px,320px 320px,100% 100%,100% 100%,auto;background-attachment:fixed}
+body.galaxy .pan{box-shadow:0 0 28px rgba(255,77,255,.45);border-color:#7df9ff}
+body.galaxy .top{background:#0b0730}
+body.galaxy .top h1 span::after{content:" · vibe mode"}
+body.galaxy .acts button{box-shadow:0 0 14px rgba(125,249,255,.6)}
+body.galaxy .lead.on{background:linear-gradient(90deg,#ff4dff,#7df9ff);color:#0b0730}
 @media(max-width:860px){
  .game{grid-template-columns:minmax(0,1fr);padding:12px}
  .desk{order:-1}
  #queue{max-height:300px}#chat{max-height:260px}
  .poster{grid-template-columns:minmax(0,1fr)}
- .hero svg.opbig{max-width:220px}
+ .hero svg{max-width:200px}
  .top h1{width:100%}
 }
-@media(max-width:480px){.acts{grid-template-columns:repeat(2,minmax(0,1fr))}.meter{width:80px}.recent ol{columns:1}}
+@media(max-width:480px){.acts{grid-template-columns:repeat(2,minmax(0,1fr))}.meter{width:80px}.recent ol{columns:1}.choice{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -112,12 +149,13 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 
 <header class="top">
   <h1>КЦ WhoCpa <span>· зміна триває</span></h1>
-  <div class="chip">Час<b id="tTime">2:00</b></div>
+  <div class="chip">Час<b id="tTime">2:30</b></div>
   <div class="chip">Бали<b id="tScore">0</b></div>
   <div class="chip">Апрув<b id="tAppr">0%</b></div>
   <div class="chip">Настрій баєрів<div class="meter"><i id="moodBar"></i></div></div>
   <div class="chip">Енергія КЦ<div class="meter"><i id="enBar"></i></div></div>
-  <button id="coffee" title="Клавіша C">Кава</button>
+  <button class="hbtn" id="coffee" title="Клавіша C">Кава</button>
+  <button class="hbtn ghost" id="sound">Звук: так</button>
 </header>
 
 <main class="game">
@@ -132,12 +170,20 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
       <div class="bubble" id="res">Оберіть ліда з черги. Або просто дивіться, як він остигає, теж варіант.</div>
     </div>
     <div class="card" id="card"></div>
-    <div class="acts">
-      <button class="call" data-a="good">Прозвонити<kbd>1</kbd></button>
-      <button class="trash" data-a="trash">Треш<kbd>2</kbd></button>
-      <button data-a="dup">Дубль<kbd>3</kbd></button>
-      <button data-a="geo">Не той ГЕО<kbd>4</kbd></button>
+    <div class="actwrap">
+      <div class="acts" id="acts">
+        <button class="call" data-a="good">Прозвонити<kbd>1</kbd></button>
+        <button class="trash" data-a="trash">Треш<kbd>2</kbd></button>
+        <button data-a="dup">Дубль<kbd>3</kbd></button>
+        <button data-a="geo">Не той ГЕО<kbd>4</kbd></button>
+      </div>
+      <div id="cat">
+        <svg viewBox="0 0 120 64" aria-hidden="true"><path d="M100 46q18-2 14-22" stroke="#555" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="62" cy="46" rx="42" ry="16" fill="#777"/><circle cx="26" cy="34" r="17" fill="#777"/><path d="M12 24l3-16 11 10zM40 24l-3-16-11 10z" fill="#777"/><path d="M18 34q3 3 6 0M30 34q3 3 6 0" stroke="#17130b" stroke-width="2" fill="none"/><path d="M25 40l2 2 2-2" stroke="#ff8aa0" stroke-width="2" fill="none"/></svg>
+        <div><b>Кіт Іри ліг на кнопки.</b><br>Без погладжування не встане.</div>
+        <button class="hbtn" id="pet">Погладити кота</button>
+      </div>
     </div>
+    <p id="prank"></p>
     <div class="recent">Нещодавні номери в CRM (дивіться на дублі):<ol id="recent"></ol></div>
   </section>
 
@@ -148,24 +194,26 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 </main>
 
 <div id="event"><h3 id="evT"></h3><div id="evX"></div><div class="meter"><i id="evBar"></i></div></div>
+<div id="stamp"></div>
+<div class="ov modal" id="modal"><div class="mbox" id="mbox"></div></div>
 
 <div class="ov show" id="menu">
   <div class="poster">
     <div>
       <h1>Апрув будь-якою ціною</h1>
-      <p class="sub">Симулятор кол-центру WhoCpa. Баєри заливають, ви розгрібаєте. Дві хвилини, пʼять баєрів, нуль вихідних.</p>
+      <p class="sub">Симулятор кол-центру WhoCpa. Десять баєрів заливають, ви розгрібаєте. Дві з половиною хвилини, нуль вихідних, один Гліб.</p>
       <div class="btns"><button class="big" id="start">Почати зміну</button></div>
       <p id="bestLine" class="note" style="margin-top:14px"></p>
     </div>
-    <div class="hero"><svg viewBox="0 0 120 120" class="opbig" id="opBig"></svg></div>
+    <div class="hero"><svg viewBox="0 0 120 120" id="opBig"></svg></div>
     <div class="rules">
       <p><b>1 · Прозвонити</b> нормальний лід: імʼя, номер і країна збігаються з оффером.</p>
-      <p><b>2 · Треш</b>: «asdasd», «Тест Тест», номер з самих нулів. Звісно, це «живий клієнт».</p>
+      <p><b>2 · Треш</b>: «asdasd», «Тест Тест», номер з самих нулів. І паразити Кирила. Завжди.</p>
       <p><b>3 · Дубль</b>: цей номер уже є в CRM або в черзі. Він «просто дуже хоче».</p>
-      <p><b>4 · Не той ГЕО</b>: оффер на Польщу, лід з Мумбаї. Сеня каже, що це майже поруч.</p>
+      <p><b>4 · Не той ГЕО</b>: оффер на Польщу, лід з Мумбаї. Олексій каже, що це майже поруч.</p>
     </div>
     <div class="cast" id="cast"></div>
-    <p class="note">Баєри вигадані. Якщо впізнали себе, це вже питання до вашого трафіку. Клавіші: 1–4, ↑↓ щоб обрати ліда, C для кави.</p>
+    <p class="note">Усі збіги з реальними баєрами невипадкові, але сказати про це в обличчя ніхто не наважився. Клавіші: 1–4, ↑↓ щоб обрати ліда, C для кави. Зі звуком смішніше (дякуємо Дімі).</p>
   </div>
 </div>
 
@@ -188,28 +236,50 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 const $=id=>document.getElementById(id);
 const R=a=>a[Math.random()*a.length|0];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NINES='99,999999999999999999%';
 
+/* ---------- Баєри ---------- */
 const BUYERS=[
- {id:'max',name:'Макс',nick:'Заливайко',q:.42,w:3,mix:{good:.45,trash:.4,dup:.1,geo:.05},bg:'#ff4d2e',skin:'#f1c27d',hair:'#3b2a1a',acc:'cap',
-  bio:'Бюджет без дна, апрув без шансів',
-  lines:['Я налив 300 лідів. Чому апрув 12%?','Трафік топ, просто КЦ не вміє продавати','Кажуть, ліди «трохи підозрілі». І що з того?','Скільки апрувів? Тільки чесно. Ні, краще не чесно']},
- {id:'olya',name:'Оля',nick:'Креативна',q:.8,w:1.2,mix:{good:.86,trash:.04,dup:.05,geo:.05},bg:'#2f6bff',skin:'#ffd7b5',hair:'#c2562a',acc:'bun',
-  bio:'Пʼять лідів на день, кожен золотий',
-  lines:['Скинула 5 лідів, кожен золотий. Не зіпсуйте','Креатив тестувала два тижні, дзвоніть ласкаво','Мій лід чекає вже 10 секунд. Я рахую']},
- {id:'dima',name:'Діма',nick:'Ctrl+C',q:.55,w:2,mix:{good:.45,trash:.1,dup:.4,geo:.05},bg:'#17130b',skin:'#e0ac69',hair:'#111',acc:'glasses',
-  bio:'Масштабує через копіпаст',
-  lines:['Це не дублі, це лояльні клієнти','Він залишив заявку двічі, бо ДУЖЕ хоче','Ctrl+C, Ctrl+V — це теж масштабування']},
- {id:'senya',name:'Сеня',nick:'Нічний',q:.5,w:2,mix:{good:.45,trash:.1,dup:.05,geo:.4},bg:'#7a4cff',skin:'#c68642',hair:'#222',acc:'hood',
-  bio:'Таргет на весь світ, оффер на Польщу',
-  lines:['О третій ночі найякісніший трафік, перевірено','Індія майже як Польща, якщо дивитись на карту здалеку','Я не сплю. Я масштабуюсь']},
- {id:'stas',name:'Стас',nick:'Тестувальник',q:.5,w:1.5,mix:{good:.4,trash:.5,dup:.05,geo:.05},bg:'#1c8f4e',skin:'#f5d0a9',hair:'#d9b44a',acc:'none',
-  bio:'Сороковий раз «просто перевіряє форму»',
-  lines:['Це тестові ліди, але ви все одно подзвоніть','Тест Тест — справжнє імʼя, не дискримінуйте','Перевіряю, чи працює форма. Вже 40-й раз']}
+ {id:'oleksiy',name:'Олексій',nick:'Всі ГЕО',q:.45,w:3.2,mix:{good:.45,trash:.15,dup:.05,geo:.35},bg:'#ff4d2e',skin:'#f1c27d',hair:'#3b2a1a',acc:'cap',
+  bio:'Ллє на 30 країн одночасно. Апрув чекає з усіх',
+  lines:['Залив на 27 ГЕО. Апрув чекаю з усіх','Один мій апрув вартий сорока ваших. Це математика','Які дублі? Це той самий клієнт у різних країнах','Ще 300 лідів летить. Куди саме — побачимо']},
+ {id:'kyrylo',name:'Кирило',nick:'Антипаразит',q:.5,w:1.5,mix:{trash:.85,geo:.15},bg:'#6b8e23',skin:'#ffd7b5',hair:'#5a3a22',acc:'none',
+  offers:['Антипаразит «Глистогон Ультра»','Краплі «Паразитам НІ»','Капсули «Чисте Нутро»'],
+  bio:'Памʼятає ту історію з паразитами. Ми теж',
+  lines:['Нові ліди на паразитів! Цього разу точно не треш','То була ОДНА історія, скільки можна згадувати','Паразити — вічний оффер. Як і мій треш']},
+ {id:'vlad',name:'Влад',nick:'Жартівник',q:.55,w:1.5,mix:{good:.55,trash:.35,dup:.05,geo:.05},bg:'#ff8a00',skin:'#f5d0a9',hair:'#8b5a2b',acc:'none',
+  trashNames:['Ахаха Ахахович','Ваш Батько','Влад (не дзвоніть)','Мікі Маус','Шо Там','Директор Гліб (жарт)'],
+  bio:'Переставляє кнопки, поки ви не бачите',
+  lines:['Хто поміняв усім мишки місцями? Не я','Поставив собі статус «апрув». Жартую. Чи ні','Хто бачив мій степлер у желе? Теж не я']},
+ {id:'lyokha',name:'Льоха',nick:'Капот',q:.55,w:1.5,mix:{good:.6,trash:.2,dup:.1,geo:.1},bg:'#3d3d3d',skin:'#e0ac69',hair:'#222',acc:'cap',
+  bio:'Ліди, а між ними запчастини на Мерседес',
+  lines:['Хтось знає, де капот на W211 недорого?','Апрув після 18:00, я на розборці','Ліди як запчастини: б/у теж працюють']},
+ {id:'ira',name:'Іра',nick:'Апрув',q:.92,w:1.3,mix:{good:.9,trash:.04,dup:.03,geo:.03},bg:'#e83e8c',skin:'#ffd7b5',hair:'#c2562a',acc:'bun',
+  bio:'Найкращий апрув у команді і кіт на клавіатурі',
+  lines:['Знову 70% апруву. Вибачте, інакше не вмію','Кіт пройшовся по клавіатурі й запустив кампанію. Окупилась','Хто знову не прозвонив мій лід за 5 секунд?']},
+ {id:'valik',name:'Валік',nick:'Новенький',q:.4,w:1.3,mix:{good:.4,trash:.4,dup:.05,geo:.15},bg:'#2bb5c9',skin:'#f5d0a9',hair:'#d9b44a',acc:'none',
+  trashNames:['Валік (тест)','Валентин, це я','Тест Валіка №7','Перевірка форми'],
+  bio:'Ще не знає, що таке апрув, але вже хоче',
+  lines:['А апрув — це коли гроші?','Поставив 5$ на 40 ГЕО, це норм?','Хто такий Гліб і чому всі його бояться?','Скинув лід собі на номер, щоб перевірити. Ви мені дзвонили?']},
+ {id:'yura',name:'Юра',nick:'Каталог',q:.55,w:1.6,mix:{good:.6,trash:.2,dup:.1,geo:.1},bg:'#2f6bff',skin:'#e8c39e',hair:'#444',acc:'glasses',
+  offers:['Простатит Стоп','ПростаФорт Макс','Чоловіча Сила 3000','Простатекс Ультра'],
+  bio:'Простатит, каталоги, стабільність',
+  lines:['Каталоги — це мистецтво. Простатит — стабільність','Залив новий простатит. Той самий, але новий','Чоловіче здоровʼя — найстабільніша вертикаль']},
+ {id:'dima',name:'Діма',nick:'Зоопарк',q:.5,w:1.8,mix:{good:.5,trash:.1,dup:.35,geo:.05},bg:'#8d6e63',skin:'#e0ac69',hair:'#111',acc:'none',
+  bio:'Кожен лід — новий звук природи',
+  lines:['Чого всі кажуть, що мої ліди шумні?','Гав. Тобто привіт','Новий креатив з буйволом. Не питайте']},
+ {id:'vit',name:'Віт',nick:'Вайбкод',q:.5,w:1.3,mix:{good:.5,trash:.3,dup:.1,geo:.1},bg:'#7a4cff',skin:'#c68642',hair:'#222',acc:'hood',
+  bio:'Навайбкодив новий інтерфейс. Знову',
+  lines:['Навайбкодив лендинг за 4 хвилини. Не працює, зате гарно','Хто хоче CRM у стилі космосу? Вже не питаю','Переписав трекер. Майже. Трохи. Ні']},
+ {id:'bohdan',name:'Богдан',nick:'Гліб у курсі',q:.55,w:1.5,mix:{good:.6,trash:.2,dup:.1,geo:.1},bg:'#17130b',skin:'#f1c27d',hair:'#3b2a1a',acc:'glasses',
+  bio:'Гліб завжди в курсі',
+  lines:['Гліб, якщо ти це читаєш — я працюю','Чому всі дзвонять Глібу, щойно бачать мій лід?','Ставка була нормальна. Була']}
 ];
 const B=Object.fromEntries(BUYERS.map(b=>[b.id,b]));
 const PEOPLE={
  tl:{name:'Тімлід КЦ',bg:'#ffd23f',skin:'#ffd7b5',hair:'#5a3a22',acc:'bun',lines:['Оператори просять кави й відпустку. Кава є','Нагадую: «алло» — це ще не продаж','Хто поставив «передзвонити» ліду на імʼя «asdasd»?','Ні, «клієнт не бере» не вважається апрувом']},
- adv:{name:'Рекламодавець',bg:'#555',skin:'#e8c39e',hair:'#999',acc:'glasses'}
+ adv:{name:'Рекламодавець',bg:'#555',skin:'#e8c39e',hair:'#999',acc:'glasses'},
+ gleb:{name:'Гліб',bg:'#ffd23f',skin:'#f1c27d',hair:'#17130b',acc:'glasses'}
 };
 const OFFERS=[{n:'Кето-чай «Струнко»',g:'PL'},{n:'Крем «Суглоб Флекс»',g:'RO'},{n:'Пояс «Спина Нова»',g:'IT'},{n:'Окуляри «Око Орла»',g:'CZ'}];
 const GEO={
@@ -218,7 +288,7 @@ const GEO={
  IT:{p:'+39',len:10,names:['Marco Rossi','Giulia Bianchi','Luca Romano','Francesca Ricci','Paolo Greco']},
  CZ:{p:'+420',len:9,names:['Jana Nováková','Petr Svoboda','Lucie Dvořáková','Tomáš Černý','Eva Procházková']}
 };
-const WRONG=[{c:'IN',p:'+91',n:['Rahul Sharma','Priya Patel']},{c:'NG',p:'+234',n:['Chinedu Okafor','Ngozi Adeyemi']},{c:'BR',p:'+55',n:['João Silva','Ana Souza']},{c:'UA',p:'+380',n:['Петро Іваненко','Оксана Коваль']},{c:'US',p:'+1',n:['John Smith','Mike Johnson']}];
+const WRONG=[{c:'IN',p:'+91',n:['Rahul Sharma','Priya Patel']},{c:'NG',p:'+234',n:['Chinedu Okafor','Ngozi Adeyemi']},{c:'BR',p:'+55',n:['João Silva','Ana Souza']},{c:'UA',p:'+380',n:['Петро Іваненко','Оксана Коваль']},{c:'US',p:'+1',n:['John Smith','Mike Johnson']},{c:'KZ',p:'+7',n:['Айдар Нурланов','Динара Сейткали']},{c:'PE',p:'+51',n:['Carlos Quispe','María Flores']}];
 const TRASH=['asdasd','Тест Тест','qwerty','Ыыыы','Не дзвоніть мені','Ілон Маск','Бот Ботович','Мама','.','Ваша тітка','Я','test123','ааааааа'];
 const HINT={
  good:['Хоче дві упаковки','Питає, чи є знижка','Просить дзвонити після 18:00','Каже, що бачив у сторіс','Заповнив з другої спроби, старався'],
@@ -233,7 +303,7 @@ const SAY={
  noans:['Не бере. Мабуть, на роботі, на відміну від нас','Абонент поза зоною. Як і мотивація','Автовідповідач. Залишили голосове з любовʼю','Скинув. Двічі. Наполегливо'],
  call_trash:['Подзвонили «{n}». Він не відповів, бо його не існує','Номер {p}. Відповіла тиша і розчарування','Ви щойно витратили дзвінок на «{n}». Тімлід плаче'],
  call_dup:['Клієнт: «Ви мені вже дзвонили пʼять хвилин тому». Незручно вийшло','Подзвонили вдруге. Клієнт тепер думає, що ми закохані'],
- call_geo:['Клієнт говорить мовою, якої не знає жоден оператор. Сеня, дякуємо','Дзвінок на {p}. Рахунок за звʼязок уже летить до бухгалтерії'],
+ call_geo:['Клієнт говорить мовою, якої не знає жоден оператор. Олексію, дякуємо','Дзвінок на {p}. Рахунок за звʼязок уже летить до бухгалтерії'],
  good_tossed:['Ви викинули живого клієнта. Він уже пише відгук','Це був нормальний лід. Баєр бачив. Баєр запамʼятав','У смітник полетів апрув. Красиво, але дорого'],
  right:['Точно. Відсіяно без жалю','Ще один відбитий шедевр трафіку','Чистка бази — наше все','Правильно. Баєр, звісно, не погодиться'],
  almost:['Майже. Сміття є сміття, але ми тут за точність','Не та категорія, зате інстинкт правильний'],
@@ -242,34 +312,63 @@ const SAY={
  tired:'Оператор заснув на слові «алло». Випийте кави (C)',
  crm:'CRM лежить. Можна лише дивитись у монітор із виразом професіонала'
 };
-const BUYER_ANGRY=['Ви викинули мого найкращого ліда. Я бачив','Це був ідеальний лід, у нього навіть прізвище було!','Окей, тоді й апрув мені не рахуйте. А ні, ви й так не рахуєте'];
+const BUYER_ANGRY=['Ви викинули мого найкращого ліда. Я бачив','Це був ідеальний лід, у нього навіть прізвище було!','Окей, тоді й апрув мені не рахуйте. А, ви й так не рахуєте'];
 const BUYER_COLD=['Мій лід остиг, поки ви пили каву','Лід висів 15 секунд. Я за цей час долив ще 50','Ну і де дзвінок? Клієнт уже забув, що хотів'];
+const HOOD=['Капот є. Від W211, трохи битий, але з душею','Скинь VIN, гляну після 18:00','Капот у Литві, їде. Як і апрув','Для тебе — за ціною двох апрувів','Капот є, Мерседеса під нього нема. Береш?','Пофарбований, але чесно. Як мій трафік'];
+const VALIK_THX=['Дякую! Тепер знаю, що ГЕО — це не марка машини','О, а можна ще раз пояснити, що таке апрув?','Записав у нотатки: «треш не дзвонити». Геніально','Я думав, КЦ — це «Креативний Цех»','Ви найкращі. Можна мені тепер ставку як в Іри?'];
+const ANIMALS=[
+ ['ГАВ-ГАВ!','собака',()=>{sweep('sawtooth',[700,280],.13,.3,0,1800);sweep('sawtooth',[760,260],.15,.3,.22,1800)}],
+ ['МЯУ','кіт',()=>sweep('triangle',[480,900,860,520],.8,.32)],
+ ['У-У-А-А!','мавпа',()=>{for(let i=0;i<5;i++)sweep('square',[340+i*70,720+i*70],.12,.14,i*.15,2000)}],
+ ['ТРУ-У-У!','слон',()=>sweep('sawtooth',[300,820,900,700],1,.22,0,3000)],
+ ['МУ-У (грізно)','бик',()=>sweep('sawtooth',[110,95,78],1.1,.42,0,500)],
+ ['МУ-У-У-У','корова',()=>sweep('sawtooth',[180,210,140],1.2,.36,0,700)],
+ ['БРУ-У-У','буйвіл',()=>sweep('sawtooth',[85,72,58],1,.48,0,380)],
+ ['І-А! І-А!','віслюк',()=>{for(let i=0;i<4;i++)sweep('sawtooth',i%2?[380,300]:[900,1020],.28,.24,i*.32,2500)}]
+];
+const CATALOG=['Простатит Стоп','ПростаФорт Макс','Чоловіча Сила 3000','Простатекс Ультра','Простамін Нічний','Чай «Козак» урологічний','ПростаГель «Без питань»','Капсули «Дід ще ого»','ПростаНорм Gold','Свічки «Стабільність»','Простатит Стоп 2 (той самий)','ПростаЛюкс «Для каталогу»'];
 
 const EVENTS=[
- {id:'flood',t:'Макс підкрутив бюджет',x:'Найближчі 10 секунд трафіку втричі більше. «Трохи», як каже баєр.',d:10,boost:{max:5},chat:['max','Я трохи підкрутив. Трохи — це х3. Тримайтеся там']},
+ {id:'flood',t:'Олексій залив на 30 ГЕО',x:'Найближчі 10 секунд трафіку втричі більше, з усіх країн світу. Перевіряйте ГЕО.',d:10,boost:{oleksiy:6},chat:['oleksiy','Трохи підкрутив. Трохи — це х3 і ще Перу. Тримайтеся']},
  {id:'pause',t:'Оффер на паузі',x:'Рекламодавець «щось перевіряє». Не дзвоніть, сортуйте треш. Таймери лідів поки стоять.',d:8,chat:['adv','Ставимо на паузу. Чому — не скажемо. Коли знімемо — теж']},
- {id:'crm',t:'CRM лягла',x:'Підтримка радить вимкнути й увімкнути. Чекаємо.',d:4,chat:['tl','CRM упала. Хто знову відкрив звіт за рік?']},
+ {id:'crm',t:'CRM лягла',x:'Віт каже, що це не він. Підтримка радить вимкнути й увімкнути.',d:4,chat:['vit','Це не я. Я лише трохи навайбкодив у продакшені']},
  {id:'lunch',t:'Обід',x:'Привезли піцу. Енергія +35, усі ненадовго подобрішали.',d:3,chat:['tl','Піца приїхала. Пʼять хвилин щастя, потім знову ліди']},
  {id:'boss',t:'Рекламодавець: «Де апрув?»',x:'Три апруви за 20 секунд дають бонус +300. Не встигнете — баєри засмутяться.',d:20,chat:['adv','Колеги, а апрув сьогодні буде? Питаю для звіту']},
- {id:'tests',t:'Стас тестує креатив',x:'Зараз буде злива «Тест Тест». Каже, це «для аналітики».',d:8,boost:{stas:6},chat:['stas','Запускаю тест. Не лякайтесь, ліди майже справжні']},
- {id:'night',t:'Сеня запустив нічний трафік',x:'Пішли ліди з країн, де оффера ніколи не було. Перевіряйте ГЕО.',d:9,boost:{senya:5},chat:['senya','Відкрив гео «весь світ». Чого добру пропадати']}
+ {id:'valik',t:'Валік запустив перший кабінет',x:'Зараз буде злива тестових лідів на його власний номер. Він «перевіряє форму».',d:8,boost:{valik:6},chat:['valik','Запустив кабінет! Ліди йдуть! А, це я сам. Але йдуть!']},
+ {id:'vlad',t:'НАКАЗ: вас звільнено',x:'Здайте гарнітуру і каву до кінця дня. Підпис: Гліб.',d:5,chat:['gleb','…']},
+ {id:'zoo',t:'Діма запустив креатив з буйволом',x:'Ліди Діми йдуть табуном. Вмикайте звук, це частина досвіду.',d:9,boost:{dima:5},chat:['dima','Буйвіл конвертить. Не питайте як']}
 ];
 
 const RANKS=[
- [-1e9,'Генератор трешу','Вас переведено в баєри. Там такі якраз потрібні.'],
+ [-1e9,'Генератор трешу','Вас переведено в баєри. Валік покаже, де кнопка «запустити».'],
  [400,'Стажер, що боїться дзвонити','Ви тримали трубку, як гранату. Наступна зміна буде кращою. Мабуть.'],
- [1200,'Оператор, який іноді бере трубку','Стабільно, без фанатизму. Баєри вас не люблять, але й не скаржаться. Майже.'],
- [2200,'Монарх апруву','Баєри вже пишуть «дякую» у загальний чат. Без сарказму. Майже.'],
- [3400,'Легенда КЦ','Ваш апрув показують на планірці як доказ, що дива бувають.']
+ [1200,'Оператор, який іноді бере трубку','Стабільно, без фанатизму. Як простатит у каталозі Юри.'],
+ [2200,'Монарх апруву','Баєри пишуть «дякую» в загальний чат. Навіть Олексій. Один раз.'],
+ [3400,'Легенда КЦ','Гліб особисто підняв вам ставку на '+NINES+'.']
 ];
 
-let S, uid=0, best=0, last=0, raf=0;
+let S,uid=0,best=0,last=0,raf=0,soundOn=true,AC=null;
 try{best=+localStorage.getItem('whocpa_best')||0}catch(e){}
 
+/* ---------- Звук ---------- */
+function ac(){if(!soundOn)return null;try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){return null}return AC}
+function sweep(type,pts,dur,vol,t0,filt){
+ const a=ac();if(!a)return;
+ const t=a.currentTime+(t0||0),o=a.createOscillator(),g=a.createGain();
+ o.type=type;o.frequency.setValueAtTime(pts[0],t);
+ pts.slice(1).forEach((f,i)=>o.frequency.linearRampToValueAtTime(f,t+dur*(i+1)/(pts.length-1)));
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.03);g.gain.setValueAtTime(vol,t+dur*.7);g.gain.linearRampToValueAtTime(0,t+dur);
+ let n=o;if(filt){const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=filt;o.connect(f);n=f}
+ n.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.05);
+}
+function ding(){sweep('sine',[880,1320],.18,.15)}
+function buzz(){sweep('square',[160,120],.22,.12,0,900)}
+
+/* ---------- Графіка ---------- */
 function av(p,s){
  const hair={cap:`<path d="M10 16q10-12 20 0z" fill="${p.bg==='#ff4d2e'?'#17130b':'#ff4d2e'}"/><rect x="26" y="14" width="9" height="3" rx="1.5" fill="#17130b"/>`,
   bun:`<path d="M11 18q9-13 18 0q-9-5-18 0z" fill="${p.hair}"/><circle cx="20" cy="7" r="4" fill="${p.hair}"/>`,
-  glasses:`<path d="M11 16q9-10 18 0q-9-4-18 0z" fill="${p.hair}"/><g fill="none" stroke="#fff" stroke-width="1.4"><circle cx="16.5" cy="19" r="3"/><circle cx="23.5" cy="19" r="3"/><path d="M19.5 19h1"/></g>`,
+  glasses:`<path d="M11 16q9-10 18 0q-9-4-18 0z" fill="${p.hair}"/><g fill="none" stroke="${p.bg==='#ffd23f'?'#17130b':'#fff'}" stroke-width="1.4"><circle cx="16.5" cy="19" r="3"/><circle cx="23.5" cy="19" r="3"/><path d="M19.5 19h1"/></g>`,
   hood:`<path d="M8 30q0-24 12-24t12 24l-4 0q0-17-8-17t-8 17z" fill="#17130b"/>`,
   none:`<path d="M11 17q9-12 18 0q-4-3-9-3t-9 3z" fill="${p.hair}"/>`}[p.acc]||'';
  return `<svg class="av" width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="${p.bg}"/><path d="M5 40q15-16 30 0z" fill="${p.bg==='#17130b'?'#ffd23f':'#17130b'}"/><circle cx="20" cy="19" r="9" fill="${p.skin}"/><circle cx="16.5" cy="19" r="1.1" fill="#17130b"/><circle cx="23.5" cy="19" r="1.1" fill="#17130b"/><path d="M17 23q3 2 6 0" stroke="#17130b" stroke-width="1.2" fill="none"/>${hair}</svg>`;
@@ -279,7 +378,9 @@ function opSvg(eyes,mouth){
 }
 const EYES={open:'<circle cx="50" cy="52" r="3.5" fill="#17130b"/><circle cx="70" cy="52" r="3.5" fill="#17130b"/>',tired:'<path d="M45 53h10M65 53h10" stroke="#17130b" stroke-width="3" stroke-linecap="round"/>',wide:'<circle cx="50" cy="52" r="5" fill="#fff" stroke="#17130b" stroke-width="2"/><circle cx="70" cy="52" r="5" fill="#fff" stroke="#17130b" stroke-width="2"/><circle cx="50" cy="52" r="2" fill="#17130b"/><circle cx="70" cy="52" r="2" fill="#17130b"/>'};
 const MOUTH={smile:'<path d="M50 64q10 9 20 0" stroke="#17130b" stroke-width="3" fill="none" stroke-linecap="round"/>',flat:'<path d="M51 66h18" stroke="#17130b" stroke-width="3" stroke-linecap="round"/>',sad:'<path d="M50 69q10-8 20 0" stroke="#17130b" stroke-width="3" fill="none" stroke-linecap="round"/>'};
+const BOTTLE=c=>`<svg viewBox="0 0 60 70" aria-hidden="true"><rect x="22" y="4" width="16" height="10" rx="2" fill="#17130b"/><rect x="14" y="14" width="32" height="52" rx="8" fill="${c}"/><rect x="18" y="30" width="24" height="18" rx="3" fill="#fffdf4"/><path d="M22 39h16" stroke="${c}" stroke-width="3"/></svg>`;
 
+/* ---------- Ліди ---------- */
 function phone(pre,len){let d='';for(let i=0;i<len;i++)d+=i?Math.random()*10|0:1+Math.random()*9|0;return pre+' '+d.match(/.{1,3}/g).join(' ')}
 function pickW(obj){let tot=0;for(const k in obj)tot+=obj[k];let r=Math.random()*tot;for(const k in obj){if((r-=obj[k])<=0)return k}return Object.keys(obj)[0]}
 
@@ -287,105 +388,199 @@ function makeLead(){
  const ev=S.ev&&S.ev.boost||{};
  const b=B[pickW(Object.fromEntries(BUYERS.map(x=>[x.id,x.w*(ev[x.id]||1)])))];
  let mix=b.mix;
- if(S.ev?.id==='tests'&&b.id==='stas')mix={good:.15,trash:.85};
- if(S.ev?.id==='night'&&b.id==='senya')mix={good:.25,geo:.75};
+ if(S.ev?.id==='valik'&&b.id==='valik')mix={good:.15,trash:.85};
+ if(S.ev?.id==='flood'&&b.id==='oleksiy')mix={good:.35,geo:.55,trash:.1};
  let type=pickW(mix);
- const off=R(OFFERS),g=GEO[off.g],life=Math.max(10,15-5*S.t/S.dur);
+ let off=R(OFFERS);
+ if(b.offers)off={n:R(b.offers),g:R(Object.keys(GEO))};
+ const g=GEO[off.g],life=Math.max(10,15-5*S.t/S.dur);
  const L={id:++uid,b:b.id,type,offer:off.n,og:off.g,life,max:life};
  if(type==='dup'){const src=S.pool.length?R(S.pool):null;if(src)Object.assign(L,src);else type=L.type='good'}
  if(type==='good'){L.name=R(g.names);L.phone=phone(g.p,g.len);L.geo=off.g;S.pool.push({name:L.name,phone:L.phone,geo:L.geo,offer:L.offer,og:L.og});if(S.pool.length>12)S.pool.shift()}
- if(type==='trash'){L.name=R(TRASH);L.phone=R([g.p+' 000 000 000',g.p+' 123 456 789',g.p+' 111 111 111',g.p+' 12',phone(g.p,g.len)]);L.geo=off.g}
+ if(type==='trash'){
+  L.geo=off.g;
+  if(b.id==='kyrylo'){L.name=R(g.names);L.phone=phone(g.p,g.len)}            // паразити виглядають нормально, але це завжди треш
+  else{L.name=R(b.trashNames&&Math.random()<.7?b.trashNames:TRASH);L.phone=R([g.p+' 000 000 000',g.p+' 123 456 789',g.p+' 111 111 111',g.p+' 12',phone(g.p,g.len)])}
+ }
  if(type==='geo'){const w=R(WRONG);L.name=R(w.n);L.phone=phone(w.p,9);L.geo=w.c}
- L.note=Math.random()<.55?R(HINT[type]):R(GENERIC);
+ L.note=b.id==='kyrylo'?R(['Пише, що паразити «точно є»','Коментар: «я від Кирила»','Хоче «той самий, що минулого разу»']):Math.random()<.55?R(HINT[type]):R(GENERIC);
  return L;
 }
 
+/* ---------- Вивід ---------- */
 function chat(who,text){
  const p=B[who]||PEOPLE[who];
- const el=document.createElement('div');
- el.className='msg'+(who==='sys'?' sys':'');
+ const el=document.createElement('div');el.className='msg';
  el.innerHTML=(p?av(p,32):'<span></span>')+`<div><b>${esc(p?p.name+(p.nick?' «'+p.nick+'»':''):'Система')}</b>${esc(text)}</div>`;
  const c=$('chat');c.appendChild(el);
  while(c.children.length>40)c.firstChild.remove();
  c.scrollTop=c.scrollHeight;
 }
-function say(text,cls,pts){
- const r=$('res');r.className='bubble '+(cls||'');
- r.textContent=text+(pts?` (${pts>0?'+':''}${pts})`:'');
+function say(text,cls,pts){const r=$('res');r.className='bubble '+(cls||'');r.textContent=text+(pts?` (${pts>0?'+':''}${pts})`:'')}
+let stampT=0;
+function stamp(text,cls,ms){
+ const s=$('stamp');s.textContent=text;s.className='';void s.offsetWidth;s.className='show '+(cls||'');
+ clearTimeout(stampT);stampT=setTimeout(()=>s.className='',ms||1900);
 }
+const cur=()=>S&&S.leads.find(x=>x.id===S.sel);
 
 function renderQueue(){
  $('qCount').textContent=S.leads.length+' в черзі';
  $('queue').innerHTML=S.leads.map(l=>`<button class="lead${l.id===S.sel?' on':''}" data-id="${l.id}">${av(B[l.b],36)}<span><b>${esc(l.name)}</b><small>${esc(B[l.b].name)} · ${esc(l.geo)}</small></span><span class="life"><i id="lf${l.id}"></i></span></button>`).join('')||'<p class="empty">Черга порожня. Підозріло тихо…</p>';
 }
+function extras(l){
+ const x=[];
+ if(l.b==='lyokha')x.push(['hood','Запитати за капот для Мерседесу']);
+ if(l.b==='ira')x.push(['gleb','Дзвінок Глібу',l.gleb]);
+ if(l.b==='bohdan')x.push(['gleb','Подзвонити Глібу',l.gleb]);
+ if(l.b==='vit')x.push(['vibe','Навайбкодив, ніх*я не зрозуміло — спам']);
+ if(l.b==='valik')x.push(['valik','Підтримати новенького',l.helped]);
+ if(l.b==='yura')x.push(['catalog','Відкрити каталог Юри']);
+ return x.length?`<div class="extra">${x.map(([k,t,d])=>`<button data-x="${k}"${d?' disabled':''}>${esc(t)}</button>`).join('')}</div>`:'';
+}
 function renderCard(){
- const l=S.leads.find(x=>x.id===S.sel);
+ const l=cur();
+ $('cat').classList.toggle('show',!!l?.cat);
  if(!l){$('card').innerHTML='<p class="empty">Ліда не обрано. Баєри вже нервують.</p>';return}
  const b=B[l.b];
- $('card').innerHTML=`<div class="who">${av(b,44)}<div><b>${esc(b.name)} «${esc(b.nick)}»</b><br><small>${esc(b.bio)}</small></div></div>
+ const offer=l.b==='yura'?`<button class="linkish" data-x="catalog">${esc(l.offer)}</button>`:esc(l.offer);
+ $('card').innerHTML=`${l.b==='vit'?'<p class="vibe-note">Інтерфейс навайбкоджено Вітом. Працює на чесному слові.</p>':''}<div class="who">${av(b,44)}<div><b>${esc(b.name)} «${esc(b.nick)}»</b><br><small>${esc(b.bio)}</small></div></div>
  <dl><dt>Імʼя</dt><dd>${esc(l.name)}</dd><dt>Телефон</dt><dd>${esc(l.phone)}</dd><dt>Країна ліда</dt><dd><span class="tag">${esc(l.geo)}</span></dd>
- <dt>Оффер</dt><dd>${esc(l.offer)} <span class="tag">${esc(l.og)}</span></dd><dt>Коментар</dt><dd>${esc(l.note)}</dd></dl>`;
+ <dt>Оффер</dt><dd>${offer} <span class="tag">${esc(l.og)}</span></dd><dt>Коментар</dt><dd>${esc(l.note)}</dd></dl>${extras(l)}`;
 }
 function renderRecent(){$('recent').innerHTML=S.recent.slice(-8).reverse().map(r=>`<li>${esc(r)}</li>`).join('')||'<li>Порожньо. Поки що.</li>'}
 
-function select(id){S.sel=id;renderQueue();renderCard()}
-function autoSelect(){if(!S.leads.some(l=>l.id===S.sel)){S.sel=S.leads[0]?.id??null;renderQueue();renderCard()}}
+/* Що відбувається, коли відкривають ліда конкретного баєра */
+function onOpen(){
+ const l=cur();
+ document.body.classList.toggle('galaxy',l?.b==='vit');
+ const btns=[...$('acts').children];
+ if(l?.b==='vlad'){
+  if(!l.order)l.order=btns.map((_,i)=>i).sort(()=>Math.random()-.5);
+  btns.forEach((b,i)=>b.style.order=l.order[i]);
+  $('prank').textContent='Влад переставив кнопки. Смішно ж. Клавіші 1–4 працюють як раніше, він не настільки злий.';
+ }else{btns.forEach(b=>b.style.order='');$('prank').textContent=''}
+ if(!l||l.id===S.opened)return;
+ S.opened=l.id;
+ if(l.b==='dima'){const a=R(ANIMALS);a[2]();stamp(a[0],'blue',1300);say(`Лід Діми відкрито. Звучить ${a[1]}. Так і має бути.`)}
+ if(l.b==='ira'&&!l.catDone&&Math.random()<.4){l.cat=true}
+ if(l.b==='yura'&&!S.yuraSeen){S.yuraSeen=true;setTimeout(()=>{if(S.run&&cur()?.b==='yura'&&!S.modal)openCatalog()},350)}
+}
+function select(id){S.sel=id;renderQueue();renderCard();onOpen()}
+function autoSelect(){if(!S.leads.some(l=>l.id===S.sel)){S.sel=S.leads[0]?.id??null;renderQueue();renderCard();onOpen()}}
 
+/* ---------- Дії ---------- */
 function act(kind){
- if(!S||!S.run)return;
+ if(!S||!S.run||S.modal)return;
  if(S.ev?.id==='crm'){say(SAY.crm,'bad');return}
- const l=S.leads.find(x=>x.id===S.sel);
+ const l=cur();
  if(!l){say('Спершу оберіть ліда. Телепатичний прозвон ще в розробці.','bad');return}
+ if(l.cat){say('Кіт лежить на кнопках. Спершу погладьте, такі правила.','bad');return}
  const b=B[l.b];
  S.leads=S.leads.filter(x=>x!==l);
  if(l.type!=='trash')S.recent.push(l.name+' · '+l.phone);
  const f=s=>s.replace('{n}',l.name).replace('{p}',l.phone);
  let pts=0;
  if(kind==='good'){
-  if(S.energy<5){say(SAY.tired,'bad');S.leads.unshift(l);S.recent.pop();return}
+  if(S.energy<5){say(SAY.tired,'bad');S.leads.unshift(l);if(l.type!=='trash')S.recent.pop();return}
   S.energy-=7;
-  if(l.type==='good'){
+  if(l.b==='kyrylo'){
+   S.combo=0;pts=-30;S.st.wrong++;S.st.parasites++;buzz();
+   stamp('ТРЕШ, ВІДХИЛЕНО');say('Прозвонили паразитів Кирила. Апрув одразу перетворився на треш. Як і тоді','bad',pts);
+   if(Math.random()<.6)chat('kyrylo',R(['Ну от знову. Це була ОДНА історія!','Цього разу паразити були справжні, чесно','Я ж казав, що треш. А, ні, я казав, що не треш']));
+  }else if(l.type==='good'){
    if(S.ev?.id==='pause'){pts=-20;S.mood-=3;say('Оффер на паузі. Клієнт погодився, але продавати нічого','bad',pts)}
    else{
     S.st.calls++;
     const p=b.q*(.45+.55*S.energy/100),r=Math.random();
-    if(r<p){S.combo++;pts=100+Math.min(S.combo,10)*10;S.st.appr++;S.mood=Math.min(100,S.mood+4);say(R(SAY.appr),'good',pts);
-     if(Math.random()<.35)chat(b.id,R(['О, апрув! Бачите, трафік нормальний','Ну нарешті. Я вже думав, ви там спите','Ще 50 таких, і я куплю собі нову ставку']));
+    if(r<p){S.combo++;pts=100+Math.min(S.combo,10)*10;S.st.appr++;S.mood=Math.min(100,S.mood+4);ding();say(R(SAY.appr),'good',pts);
+     if(l.b==='ira'&&Math.random()<.5)chat('ira',R(['Звісно апрув. Ви сумнівались?','Кіт передає вітання оператору','Ще один. Не рахуйте, я вже порахувала']));
+     else if(Math.random()<.3)chat(b.id,R(['О, апрув! Бачите, трафік нормальний','Ну нарешті. Я вже думав, ви там спите','Ще 50 таких, і можна просити Гліба про ставку']));
      if(S.quest&&++S.quest.got>=S.quest.need){S.score+=300;chat('adv','Три апруви. Рекламодавець навіть усміхнувся (ні). Бонус +300');S.quest=null;endEvent()}}
     else if(r<p+(1-p)/2){S.combo++;pts=15;say(R(SAY.rej),'',pts)}
     else{S.combo++;pts=10;say(R(SAY.noans),'',pts)}
    }
-  }else{S.combo=0;pts=-30;S.st.wrong++;say(f(R(SAY['call_'+l.type])),'bad',pts)}
+  }else{S.combo=0;pts=-30;S.st.wrong++;buzz();say(f(R(SAY['call_'+l.type])),'bad',pts)}
  }else{
-  if(l.type===kind){S.combo++;pts=40+Math.min(S.combo,10)*5;S.st.clean++;if(l.b==='stas'&&kind==='trash')S.st.tests++;say(R(SAY.right),'good',pts)}
-  else if(l.type==='good'){S.combo=0;pts=-60;S.mood-=10;S.st.wrong++;say(R(SAY.good_tossed),'bad',pts);chat(b.id,R(BUYER_ANGRY))}
+  if(l.type===kind){S.combo++;pts=40+Math.min(S.combo,10)*5;S.st.clean++;
+   say(l.b==='kyrylo'?'Паразити відсіяні. Кирило памʼятає, ми теж':R(SAY.right),'good',pts)}
+  else if(l.type==='good'){S.combo=0;pts=-60;S.mood-=10;S.st.wrong++;buzz();say(R(SAY.good_tossed),'bad',pts);chat(b.id,R(BUYER_ANGRY))}
   else{pts=10;S.combo=0;say(R(SAY.almost),'',pts)}
  }
  S.score+=pts;
  S.sel=S.leads[0]?.id??null;
- renderQueue();renderCard();renderRecent();
+ renderQueue();renderCard();renderRecent();onOpen();
 }
 
+function extra(k){
+ const l=cur();if(!S?.run||S.modal||!l)return;
+ if(k==='hood'){S.st.hood++;l.life=Math.max(1,l.life-2.5);chat('lyokha',R(HOOD));say('Поки обговорювали капот, лід трохи остиг. Зате капот майже наш')}
+ if(k==='gleb'&&!l.gleb){l.gleb=true;S.st.gleb++;
+  if(l.b==='ira'){S.score+=50;S.mood=Math.min(100,S.mood+5);ding();stamp('Вашу ставку піднято на '+NINES,'green',2600);chat('gleb','Іро, тримай. Заслужила');setTimeout(()=>S.run&&chat('ira','Кіт каже дякую. Я теж'),900)}
+  else{S.mood-=3;buzz();stamp('Ставку Богдана зрізано на '+NINES,'',2600);chat('gleb','Богдане, ти сам знаєш за що');setTimeout(()=>S.run&&chat('bohdan','Та я ж навіть не дзвонив!'),900)}
+ }
+ if(k==='vibe'){S.leads=S.leads.filter(x=>x!==l);S.score+=25;S.st.vibe++;say('Лід відправлено в спам. Віт: «Це не спам, це MVP»','good',25);
+  if(Math.random()<.6)chat('vit',R(['Це був не спам, це прототип','Окей, перепишу. Знову. Сьогодні вже вчетверте','Ви просто не доросли до мого UX']));
+  S.sel=S.leads[0]?.id??null;renderQueue();renderRecent()}
+ if(k==='valik'&&!l.helped){l.helped=true;S.st.valik++;S.mood=Math.min(100,S.mood+3);chat('valik',R(VALIK_THX))}
+ if(k==='catalog'){openCatalog();return}
+ renderCard();onOpen();
+}
+
+/* ---------- Модалки ---------- */
+function openModal(html){S.modal=true;$('mbox').innerHTML=html;$('modal').classList.add('show')}
+function closeModal(){S.modal=false;$('modal').classList.remove('show')}
+function openCatalog(){
+ S.st.catalog++;S.mk='cat';
+ const cols=['#2f6bff','#1c8f4e','#ff4d2e','#7a4cff','#17130b','#e83e8c'];
+ openModal(`<h2>Каталог Юри</h2><p>Простатит на будь-який смак. Інших товарів нема і не буде. Стабільність.</p>
+ <div class="catalog">${CATALOG.map((n,i)=>`<div>${BOTTLE(cols[i%cols.length])}<b>${esc(n)}</b><s>1 990 грн</s> <em>${R([49,99,149,0])} грн</em></div>`).join('')}</div>
+ <button class="big" data-m="close">Закрити каталог (лід чекає)</button>`);
+}
+const AUC=[2,3,5,8,12,20,30,40];
+function openAuction(){
+ S.auc={i:0,alex:0};
+ chat('oleksiy','Колеги, пропоную чесну угоду щодо апрувів');
+ renderAuction();
+}
+function renderAuction(){
+ const n=AUC[S.auc.i];S.mk='auc';
+ openModal(`<h2>Розподіл апрувів</h2><p>Олексій пропонує угоду. Раунд ${S.auc.i+1} з ${AUC.length}. Олексію вже віддано: ${S.auc.alex}.</p>
+ <div class="choice"><button class="a" data-m="alex">1 апрув Олексію</button><button class="b" data-m="other">${n} апрувів іншим баєрам</button></div>`);
+}
+function auction(choice){
+ const n=AUC[S.auc.i];
+ if(choice==='alex'){
+  S.auc.alex++;
+  if(S.auc.alex>=3){closeModal();S.st.minus++;S.score=S.score<0?S.score*2:S.score-300;buzz();
+   stamp('Ваш мінус подвоєно, дякуємо','',2800);chat('oleksiy','Дякую! Ваш мінус — моя мотивація');return}
+  chat('oleksiy',R(['Красава. Це інвестиція в майбутнє','Правильний вибір. Решта баєрів почекає','Я знав, що ви розумієте математику']));
+ }else{S.score+=n*5;chat('oleksiy',R(['Окей. Я запамʼятаю','Іншим?! Ну-ну','Добре, але наступний раунд мій']))}
+ S.auc.i++;
+ if(S.auc.i>=AUC.length){closeModal();chat('oleksiy','40 апрувів комусь іншому, а не мені. Я все бачу');say('Олексій пішов ображатись. Решта баєрів щасливі');return}
+ renderAuction();
+}
+
+/* ---------- Події ---------- */
 function startEvent(){
- const pool=EVENTS.filter(e=>e.id!==S.lastEv);
- const e=R(pool);S.lastEv=e.id;S.ev=e;S.evLeft=e.d;
+ const e=R(EVENTS.filter(e=>e.id!==S.lastEv));S.lastEv=e.id;S.ev=e;S.evLeft=e.d;S.ev2=false;
  $('evT').textContent=e.t;$('evX').textContent=e.x;$('event').style.display='block';
- chat(e.chat[0],e.chat[1]);
+ if(e.id!=='vlad')chat(e.chat[0],e.chat[1]);
  if(e.id==='lunch')S.energy=Math.min(100,S.energy+35);
  if(e.id==='boss')S.quest={need:3,got:0};
- document.querySelectorAll('.acts button').forEach(x=>x.disabled=e.id==='crm');
+ document.querySelectorAll('#acts button').forEach(x=>x.disabled=e.id==='crm');
 }
 function endEvent(){
  if(!S.ev)return;
  if(S.ev.id==='boss'&&S.quest){S.mood-=10;chat('adv','Апруву нема. Ріжемо ставку баєрам. Вони вже знають, хто винен');S.quest=null}
  S.ev=null;$('event').style.display='none';
- document.querySelectorAll('.acts button').forEach(x=>x.disabled=false);
+ document.querySelectorAll('#acts button').forEach(x=>x.disabled=false);
  S.nextEv=S.t+15+Math.random()*7;
 }
 
 let faceKey='';
 function face(){
- const e=S.energy<25?'tired':S.ev?.id==='crm'||S.ev?.id==='flood'?'wide':'open';
+ const e=S.energy<25?'tired':S.ev?.id==='crm'||S.ev?.id==='flood'||S.ev?.id==='vlad'?'wide':'open';
  const m=S.mood>60?'smile':S.mood>30?'flat':'sad';
  if(e+m!==faceKey){faceKey=e+m;$('opSvg').innerHTML=opSvg(EYES[e],MOUTH[m])}
 }
@@ -393,6 +588,7 @@ function face(){
 function tick(now){
  if(!S.run)return;
  const dt=Math.min(.1,(now-last)/1000);last=now;
+ if(S.modal){raf=requestAnimationFrame(tick);return}
  S.t+=dt;
  const paused=S.ev?.id==='pause';
  S.energy=Math.max(0,S.energy-.35*dt);
@@ -400,7 +596,7 @@ function tick(now){
  S.spawnIn-=dt;
  if(S.spawnIn<=0&&S.leads.length<9){
   S.leads.push(makeLead());
-  let iv=3-1.6*S.t/S.dur;if(S.ev?.boost)iv/=2.2;
+  let iv=2.8-1.5*S.t/S.dur;if(S.ev?.boost)iv/=2.2;
   S.spawnIn=iv*(.7+Math.random()*.6);
   renderQueue();autoSelect();
  }
@@ -411,10 +607,14 @@ function tick(now){
   if(changed){S.leads=S.leads.filter(l=>l.life>0);renderQueue();autoSelect()}
  }
  for(const l of S.leads){const el=$('lf'+l.id);if(el){const p=l.life/l.max;el.style.width=p*100+'%';el.classList.toggle('hot',p<.35)}}
- if(S.ev){S.evLeft-=dt;$('evBar').style.width=Math.max(0,S.evLeft/S.ev.d*100)+'%';if(S.evLeft<=0)endEvent()}
- else if(S.t>=S.nextEv)startEvent();
+ if(S.aucAt.length&&S.t>=S.aucAt[0]){S.aucAt.shift();openAuction()}
+ if(S.ev){
+  S.evLeft-=dt;$('evBar').style.width=Math.max(0,S.evLeft/S.ev.d*100)+'%';
+  if(S.ev.id==='vlad'&&!S.ev2&&S.evLeft<2.6){S.ev2=true;$('evT').textContent='Жартую. Ваш Влад';$('evX').textContent='Гарнітуру можна лишити. Каву теж. Працюємо далі.';chat('vlad','Ахаха, ви б бачили своє обличчя')}
+  if(S.evLeft<=0)endEvent();
+ }else if(S.t>=S.nextEv)startEvent();
  S.chatIn-=dt;
- if(S.chatIn<=0){S.chatIn=7+Math.random()*6;if(Math.random()<.2)chat('tl',R(PEOPLE.tl.lines));else{const b=R(BUYERS);chat(b.id,R(b.lines))}}
+ if(S.chatIn<=0){S.chatIn=7+Math.random()*6;if(Math.random()<.15)chat('tl',R(PEOPLE.tl.lines));else{const b=R(BUYERS);chat(b.id,R(b.lines))}}
  S.mood=Math.max(0,Math.min(100,S.mood));
  const left=Math.max(0,S.dur-S.t);
  $('tTime').textContent=Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0');
@@ -430,18 +630,28 @@ function tick(now){
 }
 
 function coffee(){
- if(!S?.run||S.coffeeCd>0)return;
+ if(!S?.run||S.modal||S.coffeeCd>0)return;
  S.coffeeCd=12;S.energy=Math.min(100,S.energy+40);S.st.coffee++;
  say(R(SAY.coffee).replace('{k}',S.st.coffee),'good');
  if(S.st.coffee===5)chat('tl','Пʼята кава. Оператор тепер чує кольори');
 }
+function pet(){
+ const l=cur();if(!l?.cat)return;
+ l.cat=false;l.catDone=true;S.st.cat++;S.energy=Math.min(100,S.energy+10);
+ sweep('triangle',[300,260,300,250],.6,.12,0,700);
+ say('Мрр. Кіт дозволив працювати. Енергія +10','good');
+ chat('ira',R(['Кіт задоволений. Тепер можна і апрув','Він так з усіма. Ну, з тими, хто гладить']));
+ renderCard();
+}
 
 function start(){
- S={t:0,dur:120,score:0,mood:70,energy:100,leads:[],sel:null,recent:[],pool:[],combo:0,ev:null,evLeft:0,nextEv:14,lastEv:'',quest:null,spawnIn:.4,chatIn:2,coffeeCd:0,run:true,
-  st:{appr:0,calls:0,wrong:0,exp:0,coffee:0,tests:0,clean:0}};
+ ac();
+ S={t:0,dur:150,score:0,mood:70,energy:100,leads:[],sel:null,opened:null,recent:[],pool:[],combo:0,ev:null,ev2:false,evLeft:0,nextEv:14,lastEv:'',quest:null,spawnIn:.4,chatIn:2,coffeeCd:0,run:true,modal:false,aucAt:[38,98],yuraSeen:false,
+  st:{appr:0,calls:0,wrong:0,exp:0,coffee:0,clean:0,hood:0,gleb:0,vibe:0,valik:0,catalog:0,cat:0,parasites:0,minus:0}};
  $('chat').innerHTML='';faceKey='';
+ document.body.classList.remove('galaxy');closeModal();
  $('menu').classList.remove('show');$('end').classList.remove('show');$('event').style.display='none';
- document.querySelectorAll('.acts button').forEach(x=>x.disabled=false);
+ document.querySelectorAll('#acts button').forEach(x=>{x.disabled=false;x.style.order=''});
  say('Зміна почалась. Баєри вже прокинулись, на жаль.');
  chat('tl','Всім доброго ранку. Сьогодні апрув має бути вищим, ніж учора. Учора було 3%');
  renderQueue();renderCard();renderRecent();
@@ -449,35 +659,39 @@ function start(){
 }
 
 function finish(why){
- S.run=false;cancelAnimationFrame(raf);$('event').style.display='none';
+ S.run=false;cancelAnimationFrame(raf);$('event').style.display='none';closeModal();document.body.classList.remove('galaxy');
  const st=S.st,rank=RANKS.filter(r=>S.score>=r[0]).pop();
  const isBest=S.score>best;if(isBest){best=S.score;try{localStorage.setItem('whocpa_best',best)}catch(e){}}
- $('endWhy').textContent=why;
- $('endRank').textContent=rank[1];
+ $('endWhy').textContent=why;$('endRank').textContent=rank[1];
  $('endTxt').textContent=rank[2]+(isBest?' Новий особистий рекорд!':'');
- const rows=[[S.score,'балів'],[st.appr,'апрувів'],[(st.calls?Math.round(st.appr/st.calls*100):0)+'%','апрув з дзвінків'],[st.clean,'трешу відсіяно'],[st.wrong,'помилок, баєри памʼятають'],[st.exp,'лідів остигло'],[st.tests,'тестів Стаса відбито'],[st.coffee,'кав випито']];
+ const rows=[[S.score,'балів'],[st.appr,'апрувів'],[(st.calls?Math.round(st.appr/st.calls*100):0)+'%','апрув з дзвінків'],[st.clean,'трешу відсіяно'],[st.wrong,'помилок, баєри памʼятають'],[st.exp,'лідів остигло'],
+  [st.parasites,'паразитів Кирила прозвонено'],[st.gleb,'дзвінків Глібу'],[st.hood,'капотів запитано'],[st.catalog,'каталогів Юри відкрито'],[st.vibe,'вайбкоду в спамі'],[st.cat,'котів погладжено'],[st.minus,'разів мінус подвоєно'],[st.coffee,'кав випито']];
  $('endStats').innerHTML=rows.map(r=>`<div><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join('');
- S.share=`КЦ WhoCpa: я «${rank[1]}». ${S.score} балів, ${st.appr} апрувів, ${st.coffee} кав, ${st.tests} тестів Стаса відбито. Побий, якщо зможеш.`;
- $('copied').textContent='';
- $('end').classList.add('show');
- showBest();
+ S.share=`КЦ WhoCpa: я «${rank[1]}». ${S.score} балів, ${st.appr} апрувів, ${st.gleb} дзвінків Глібу, ${st.hood} капотів для Мерседеса. Побий, якщо зможеш.`;
+ $('copied').textContent='';$('end').classList.add('show');showBest();
 }
 function showBest(){$('bestLine').textContent=best?'Ваш рекорд на цьому пристрої: '+best+' балів.':''}
 
+/* ---------- Події інтерфейсу ---------- */
 $('cast').innerHTML=BUYERS.map(b=>`<div>${av(b,48)}<b>${esc(b.name)} «${esc(b.nick)}»</b>${esc(b.bio)}<em>«${esc(b.lines[0])}»</em></div>`).join('');
 $('opBig').innerHTML=opSvg(EYES.open,MOUTH.smile);
 $('opSvg').innerHTML=opSvg(EYES.open,MOUTH.smile);
 $('start').addEventListener('click',start);
 $('again').addEventListener('click',start);
 $('coffee').addEventListener('click',coffee);
+$('pet').addEventListener('click',pet);
+$('sound').addEventListener('click',()=>{soundOn=!soundOn;$('sound').textContent='Звук: '+(soundOn?'так':'ні')});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(S.share);$('copied').textContent='Скопійовано. Час хизуватись у чаті.'}catch(e){$('copied').textContent=S.share}});
-$('queue').addEventListener('click',e=>{const b=e.target.closest('.lead');if(b)select(+b.dataset.id)});
-document.querySelector('.acts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)act(b.dataset.a)});
+$('queue').addEventListener('click',e=>{const b=e.target.closest('.lead');if(b&&!S.modal)select(+b.dataset.id)});
+$('acts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)act(b.dataset.a)});
+$('card').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b)extra(b.dataset.x)});
+$('mbox').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;if(m==='close')closeModal();else auction(m)});
 addEventListener('keydown',e=>{
  if(!S?.run){if((e.key===' '||e.key==='Enter')&&$('menu').classList.contains('show')){e.preventDefault();start()}return}
+ if(S.modal){if(e.key==='Escape'&&S.mk==='cat')closeModal();return}
  const m={'1':'good','2':'trash','3':'dup','4':'geo'}[e.key];
  if(m){act(m);return}
- if(e.key==='c'||e.key==='C'||e.key==='с'||e.key==='С'){coffee();return}
+ if('cCсС'.includes(e.key)&&e.key.length===1){coffee();return}
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const i=S.leads.findIndex(l=>l.id===S.sel);const n=S.leads[Math.max(0,Math.min(S.leads.length-1,i+(e.key==='ArrowDown'?1:-1)))];if(n)select(n.id)}
 });
 const boot=d=>{if(d&&d.best>best)best=d.best;showBest()};
