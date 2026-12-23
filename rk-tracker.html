@@ -48,7 +48,7 @@ button{cursor:pointer}
 .btn.danger.armed{background:var(--danger);border-color:var(--danger);color:#fff}
 
 .mode{font-size:14px;font-weight:600;color:var(--danger);background:color-mix(in srgb,var(--danger) 13%,var(--surface));border:1px solid var(--danger);border-radius:var(--r);padding:10px 14px}
-body.ro [data-bmmove],body.ro [data-addbm],body.ro [data-addrk],body.ro #addSoc,body.ro [data-act="addSoc"],body.ro #ideaForm,body.ro .add-task,body.ro [data-act="delete"]{display:none!important}
+body.ro [data-socmove],body.ro [data-bmmove],body.ro [data-addbm],body.ro [data-addrk],body.ro #addSoc,body.ro [data-act="addSoc"],body.ro #ideaForm,body.ro .add-task,body.ro [data-act="delete"]{display:none!important}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}
 .stat .n{font-weight:600;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -100,6 +100,8 @@ body.ro [data-bmmove],body.ro [data-addbm],body.ro [data-addrk],body.ro #addSoc,
 .bm-h .btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#ffffff}
 .bm-h .btn:hover{background:rgba(255,255,255,.26);border-color:#ffffff}
 .bm-h .btn.mv{padding:4px 9px;font-weight:700}
+.soc-h .btn.mv{padding:4px 9px;font-weight:700}
+.soc-h .btn.mv:disabled{opacity:.35;cursor:default;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}
 .bm-h .btn.mv:disabled{opacity:.35;cursor:default;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35)}
 .tag{font-weight:700;font-size:12px;line-height:1;letter-spacing:.06em;color:var(--bm-head);background:#ffffff;border-radius:4px;padding:4px 7px}
 .tbl{overflow-x:auto;padding:0 8px 10px}
@@ -413,7 +415,7 @@ function renderAcc(){
     if(filtering&&!shown&&!socHit)continue;
     const nRk=bms.reduce((n,[bid])=>n+rksOf(bid).length,0);
     h+=`<section class="soc"><div class="soc-h"><h2><span class="soc-tag">СОЦ</span>${esc(s.name||'Без назви')}</h2><span class="meta">${bms.length} БМ · ${nRk} РК</span>
-      ${sid===NONE?'':`<button class="btn ghost" data-edit="socs:${sid}">Змінити</button><button class="btn" data-addbm="${sid}">+ БМ</button>`}</div>
+      ${sid===NONE?'':`<button class="btn mv" data-socmove="${sid}:-1" title="Посунути вище" aria-label="Посунути соц аккаунт вище" ${socIx(sid)===0?'disabled':''}>↑</button><button class="btn mv" data-socmove="${sid}:1" title="Посунути нижче" aria-label="Посунути соц аккаунт нижче" ${socIx(sid)===S.socs.size-1?'disabled':''}>↓</button><button class="btn ghost" data-edit="socs:${sid}">Змінити</button><button class="btn" data-addbm="${sid}">+ БМ</button>`}</div>
       ${s.note?`<div class="soc-note">${esc(s.note)}</div>`:''}
       ${bmH||`<div class="bm"><div class="bm-h"><h3 style="color:var(--muted);font-weight:400">Немає БМ у цьому аккаунті</h3></div></div>`}</section>`;
   }
@@ -643,6 +645,9 @@ function addRk(bid){const n=rksOf(bid).reduce((m,[,r])=>Math.max(m,rkNum(r)===99
   put('rks',id,{bm:bid,code:'RK'+n,accId:'',status:'prep',offer:'',approach:'',link:'',cLink:'',creo:'',structure:'',notes:'',page:'',tasks:[],order:Date.now()});openDrawer('rks',id,true)}
 function moveBm(bid,d){const b=S.bms.get(bid);if(!b)return;const l=bmsOf(S.socs.has(b.soc)?b.soc:NONE);const i=l.findIndex(x=>x[0]===bid),j=i+d;if(i<0||j<0||j>=l.length)return;
   [l[i],l[j]]=[l[j],l[i]];l.forEach(([id,x],n)=>{const o=(n+1)*1000;if(x.order!==o){const nv={...x,order:o};S.bms.set(id,nv);persist('bms',id,nv)}});render()}
+const socIx=sid=>socsSorted().findIndex(x=>x[0]===sid);
+function moveSoc(sid,d){const l=socsSorted();const i=l.findIndex(x=>x[0]===sid),j=i+d;if(i<0||j<0||j>=l.length)return;
+  [l[i],l[j]]=[l[j],l[i]];l.forEach(([id,x],n)=>{const o=(n+1)*1000;if(x.order!==o){const nv={...x,order:o};S.socs.set(id,nv);persist('socs',id,nv)}});render()}
 function toggleTask(rid,tid){const r=S.rks.get(rid);if(!r)return;patch('rks',rid,{tasks:(r.tasks||[]).map(t=>t.id===tid?{...t,done:!t.done}:{...t})})}
 let armed=null;
 function deleteOpen(btn){
@@ -665,6 +670,7 @@ document.addEventListener('click',e=>{
   if(ds.geo){ui.geo=ds.geo;render();return}
   if(ds.status){ui.status=ds.status;render();return}
   if(ds.edit){const [c,i]=ds.edit.split(':');openDrawer(c,i);return}
+  if(ds.socmove){const [s,d]=ds.socmove.split(':');moveSoc(s,+d);return}
   if(ds.bmmove){const [b,d]=ds.bmmove.split(':');moveBm(b,+d);return}
   if(ds.addbm){addBm(ds.addbm);return}
   if(ds.addrk){addRk(ds.addrk);return}
