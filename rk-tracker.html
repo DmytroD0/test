@@ -6,7 +6,7 @@
 :root{
   --bg:#f2f3f7; --surface:#ffffff; --sunk:#f7f8fb; --ink:#1b2030; --muted:#636a7e; --line:#dde0e9;
   --accent:#2c4fc9; --accent-ink:#ffffff; --accent-soft:#e7ecfb;
-  --ok:#1d8f4e; --ok-soft:#e1f4e8; --warn:#b06f08; --warn-soft:#fbf0dc; --stop:#8b92a5; --stop-soft:#eceef3; --danger:#c43c3c; --ok-row:#eaf7ef; --warn-row:#fdf4e4; --soc-bg:#3d4f86; --soc-ink:#ffffff; --bm-bg:#ece3fc; --bm-line:#7447d4; --bm-ink:#3f1f86; --bm-head:#6b5a92;
+  --ok:#1d8f4e; --ok-soft:#e1f4e8; --warn:#b06f08; --warn-soft:#fbf0dc; --stop:#8b92a5; --stop-soft:#eceef3; --danger:#c43c3c; --ok-row:#eaf7ef; --warn-row:#fdf4e4; --soc-bg:#3d4f86; --soc-ink:#ffffff; --bm-bg:#ece3fc; --bm-line:#7447d4; --bm-ink:#3f1f86; --bm-head:#6b5a92; --pause:#6a4bc4; --pause-soft:#efe9fc; --pause-row:#f5f1fd;
   --f-display:var(--f-body);
   --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-mono:var(--f-body);
@@ -16,12 +16,13 @@
   --bg:#11141b; --surface:#191d26; --sunk:#151820; --ink:#e5e8f0; --muted:#949bb0; --line:#2a303d;
   --accent:#7d9bff; --accent-ink:#0f1320; --accent-soft:#1f2842;
   --ok:#43c97f; --ok-soft:#163223; --warn:#e7a43c; --warn-soft:#3a2c14; --stop:#8890a3; --stop-soft:#252a35; --danger:#ef6b6b; --ok-row:#13281c; --warn-row:#2b2313; --soc-bg:#2f3c66; --soc-ink:#ffffff; --bm-bg:#2a2045; --bm-line:#a684f6; --bm-ink:#dccbff; --bm-head:#463b6b;
+  --pause:#a684f6; --pause-soft:#2a2045; --pause-row:#1f1a30;
   color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#11141b; --surface:#191d26; --sunk:#151820; --ink:#e5e8f0; --muted:#949bb0; --line:#2a303d;
   --accent:#7d9bff; --accent-ink:#0f1320; --accent-soft:#1f2842;
   --ok:#43c97f; --ok-soft:#163223; --warn:#e7a43c; --warn-soft:#3a2c14; --stop:#8890a3; --stop-soft:#252a35; --danger:#ef6b6b; --ok-row:#13281c; --warn-row:#2b2313; --soc-bg:#2f3c66; --soc-ink:#ffffff; --bm-bg:#2a2045; --bm-line:#a684f6; --bm-ink:#dccbff; --bm-head:#463b6b;
-  color-scheme:dark}
+  color-scheme:dark;--pause:#a684f6; --pause-soft:#2a2045; --pause-row:#1f1a30}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--f-body);font-variant-numeric:tabular-nums}
@@ -47,7 +48,7 @@ button{cursor:pointer}
 .btn.danger.armed{background:var(--danger);border-color:var(--danger);color:#fff}
 
 .mode{font-size:14px;font-weight:600;color:var(--danger);background:color-mix(in srgb,var(--danger) 13%,var(--surface));border:1px solid var(--danger);border-radius:var(--r);padding:10px 14px}
-body.ro [data-addbm],body.ro [data-addrk],body.ro #addSoc,body.ro [data-act="addSoc"],body.ro #ideaForm,body.ro .add-task,body.ro [data-act="delete"]{display:none!important}
+body.ro [data-bmmove],body.ro [data-addbm],body.ro [data-addrk],body.ro #addSoc,body.ro [data-act="addSoc"],body.ro #ideaForm,body.ro .add-task,body.ro [data-act="delete"]{display:none!important}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}
 .stat .n{font-weight:600;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -98,6 +99,8 @@ body.ro [data-addbm],body.ro [data-addrk],body.ro #addSoc,body.ro [data-act="add
 .bm-h h3{margin:0;font-size:17px;font-weight:700;margin-right:auto;display:flex;gap:10px;align-items:center;color:#ffffff}
 .bm-h .btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#ffffff}
 .bm-h .btn:hover{background:rgba(255,255,255,.26);border-color:#ffffff}
+.bm-h .btn.mv{padding:4px 9px;font-weight:700}
+.bm-h .btn.mv:disabled{opacity:.35;cursor:default;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35)}
 .tag{font-weight:700;font-size:12px;line-height:1;letter-spacing:.06em;color:var(--bm-head);background:#ffffff;border-radius:4px;padding:4px 7px}
 .tbl{overflow-x:auto;padding:0 8px 10px}
 table{width:100%;border-collapse:collapse;min-width:860px;border:1px solid var(--line)}
@@ -107,6 +110,11 @@ tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--sunk) 55%,transpa
 tbody tr{cursor:pointer}
 tbody tr:hover td{background:var(--sunk)}
 tr.st-stop td{color:var(--muted)}
+tbody tr.st-stop td{padding:1px 8px;font-size:12px;line-height:1.3}
+tbody tr.st-stop .pill{padding:0 8px 0 6px;font-size:11px}
+tbody tr.st-stop .code,tbody tr.st-stop .mono,tbody tr.st-stop .link,tbody tr.st-stop .appr{font-size:12px}
+tbody tr.st-stop .appr{padding:0 6px}
+tbody tr.st-stop .note-line{margin-top:0}
 tbody tr.st-active td{background:var(--ok-row)}
 tbody tr.st-prep td{background:var(--warn-row)}
 tbody tr.st-active td:first-child{box-shadow:inset 4px 0 0 var(--ok)}
@@ -118,6 +126,11 @@ tbody tr.st-prep:hover td{background:var(--warn-soft)}
 .pill .dot{width:8px;height:8px}
 .pill.st-active{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
 .pill.st-prep{border-color:var(--warn);background:var(--warn-soft);color:var(--warn)}
+.pill.st-pause{border-color:var(--pause);background:var(--pause-soft);color:var(--pause)}
+tbody tr.st-pause td{background:var(--pause-row)}
+tbody tr.st-pause td:first-child{box-shadow:inset 4px 0 0 var(--pause)}
+tbody tr.st-pause:hover td{background:var(--pause-soft)}
+.st-pause .dot,.chips .c-pause .dot{background:var(--pause)}
 .pill:hover{filter:brightness(1.08)}
 .st-active .pill .dot,.pill.st-active .dot{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent)}
 .chips .dot{display:inline-block;width:8px;height:8px;margin-right:6px}
@@ -254,6 +267,7 @@ table.setup select:focus,table.setup input:focus{border-color:var(--accent);back
       <button id="tab-setup" data-view="setup" aria-pressed="false">Сетапи</button>
       <button id="tab-ideas" data-view="ideas" aria-pressed="false">Ідеї для креативів <b id="ideaCount">0</b></button>
       <button id="tab-tasks" data-view="tasks" aria-pressed="false">Задачі <b id="taskCount">0</b></button>
+      <button id="tab-geo" data-view="geo" aria-pressed="false">ГЕО</button>
     </nav>
     <input id="q" class="search" type="search" placeholder="Пошук: офер, силка, сторінка, задача…" aria-label="Пошук">
     <button id="themeBtn" class="btn" aria-label="Змінити тему">☀︎ Світла</button>
@@ -278,12 +292,13 @@ table.setup select:focus,table.setup input:focus{border-color:var(--accent);back
 <script>
 const COLS=['socs','bms','rks','ideas'];
 const S={socs:new Map(),bms:new Map(),rks:new Map(),ideas:new Map()};
-const ui={view:'acc',soc:'all',status:'all',q:'',showDone:false,showIdeasDone:false,open:null};
+const ui={view:'acc',soc:'all',status:'all',geo:'all',q:'',showDone:false,showIdeasDone:false,open:null};
 const ITYPE={idea:'Ідеї',make:'Зробити',dept:'В креатив відділ',unique:'Унікалізувати'};
 const ITYPE1={idea:'Ідея',make:'Зробити',dept:'В креатив відділ',unique:'Унікалізувати'};
 const ISTAT={new:'Нова',work:'В роботі',done:'Готово'};
-const STATUS={active:'Працює',prep:'Готується',stop:'Стоп'};
+const STATUS={active:'Працює',prep:'Готується',pause:'На паузі',stop:'Стоп'};
 const LS='rk-tracker-v1';
+const ST_ORD={active:0,prep:1,pause:2,stop:3};
 let db=null, ready=false, local=false;
 
 const $=s=>document.querySelector(s);
@@ -340,7 +355,7 @@ function render(){
   renderSide();
   renderCardRes();
   if(!ready){return}
-  ui.view==='acc'?renderAcc():ui.view==='setup'?renderSetup():ui.view==='ideas'?renderIdeas():renderTasks();
+  ui.view==='acc'?renderAcc():ui.view==='setup'?renderSetup():ui.view==='geo'?renderGeo():ui.view==='ideas'?renderIdeas():renderTasks();
   if(ui.open&&!$('#drawer').hidden)refreshDrawerTasks();
 }
 
@@ -367,7 +382,7 @@ function renderSide(){
     h+=btn(id,s.name||'Без назви',t?t+' зад.':bms.length+' БМ',t);
   }
   h+=`</div></div><div><h4>Статус РК</h4><div class="chips">`+
-    [['all','Всі'],['active','Працює'],['prep','Готується'],['stop','Стоп']].map(([k,l])=>`<button class="c-${k}" data-status="${k}" aria-pressed="${ui.status===k}">${k!=='all'?'<span class="dot"></span>':''}${l}</button>`).join('')+`</div></div>`;
+    [['all','Всі'],['active','Працює'],['prep','Готується'],['pause','На паузі'],['stop','Стоп']].map(([k,l])=>`<button class="c-${k}" data-status="${k}" aria-pressed="${ui.status===k}">${k!=='all'?'<span class="dot"></span>':''}${l}</button>`).join('')+`</div></div>`;
   $('#side').innerHTML=h;
 }
 
@@ -384,10 +399,12 @@ function renderAcc(){
     const bms=bmsOf(sid);
     for(const [bid,b] of bms){
       const bmHit=socHit||nameMatch(b.name);
-      const rks=rksOf(bid).filter(([,r])=>bmHit&&ui.status==='all'?true:(ui.status==='all'||(r.status||'prep')===ui.status)&&(bmHit||rkMatches(r)));
+      const ix=bms.findIndex(x=>x[0]===bid);
+      const rks=rksOf(bid).filter(([,r])=>bmHit&&ui.status==='all'?true:(ui.status==='all'||(r.status||'prep')===ui.status)&&(bmHit||rkMatches(r))).sort((a,b)=>ST_ORD[a[1].status||'prep']-ST_ORD[b[1].status||'prep']);
       if(filtering&&!rks.length&&!bmHit)continue;
       shown++;
       bmH+=`<div class="bm"><div class="bm-h"><h3><span class="tag">БМ</span>${esc(b.name||'Без назви')}</h3>
+        <button class="btn mv" data-bmmove="${bid}:-1" title="Посунути вище" aria-label="Посунути БМ вище" ${ix===0?'disabled':''}>↑</button><button class="btn mv" data-bmmove="${bid}:1" title="Посунути нижче" aria-label="Посунути БМ нижче" ${ix===bms.length-1?'disabled':''}>↓</button>
         <button class="btn ghost" data-edit="bms:${bid}">Змінити</button><button class="btn" data-addrk="${bid}">+ РК</button></div>
         <div class="tbl"><table><thead><tr><th>РК</th><th>Статус</th><th>Карта</th><th>Офер / ленд</th><th>Підхід</th><th>Силка</th><th>Сторінка</th><th>Задачі</th></tr></thead><tbody>
         ${rks.length?rks.map(([rid,r])=>rowHtml(rid,r)).join(''):`<tr class="empty-row"><td colspan="8">Немає РК. Натисни «+ РК».</td></tr>`}
@@ -441,6 +458,32 @@ function renderTasks(){
     if(sh){any=true;h+=`<section class="tv-soc"><h2>${esc(s.name)}</h2>${sh}</section>`}
   }
   if(!any)h+=`<div class="empty"><strong>Відкритих задач немає</strong><span>Задачі додаються в картці РК: відкрий будь-який РК в «Аккаунтах».</span></div>`;
+  $('#main').innerHTML=h;
+}
+
+const geoOf=r=>{const m=String(r.offer||'').trim().match(/^[^_\s\-\/.]+/);return m?m[0].toUpperCase():'Без ГЕО'};
+function renderGeo(){
+  const rows=[];
+  for(const [sid,s] of visibleSocs())for(const [bid,b] of bmsOf(sid))for(const [rid,r] of rksOf(bid)){
+    if(r.status!=='active')continue;
+    if(ui.q&&!nameMatch(r.offer,r.code,r.accId,r.approach,r.page,r.link,b.name,s.name))continue;
+    rows.push({s,b,rid,r,g:geoOf(r)});
+  }
+  const geos=new Map();rows.forEach(x=>geos.set(x.g,(geos.get(x.g)||0)+1));
+  const list=[...geos].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  if(ui.geo!=='all'&&!geos.has(ui.geo))ui.geo='all';
+  let h=`<section class="idea-add"><div class="side" style="position:static"><h4>ГЕО · тільки РК зі статусом «Працює»</h4></div><div class="chips">`+
+    [['all',rows.length],...list].map(([g,n])=>`<button data-geo="${esc(g)}" aria-pressed="${ui.geo===g}">${g==='all'?'Всі':esc(g)} <span class="more" style="color:var(--muted)">${n}</span></button>`).join('')+`</div></section>`;
+  if(!rows.length){$('#main').innerHTML=h+`<div class="empty"><strong>Немає РК зі статусом «Працює»</strong><span>ГЕО береться з початку назви в колонці «Офер / ленд», напр. th_… → TH.</span></div>`;return}
+  for(const [g,n] of list){
+    if(ui.geo!=='all'&&ui.geo!==g)continue;
+    const gr=rows.filter(x=>x.g===g);
+    const nSoc=new Set(gr.map(x=>x.s.name)).size;
+    h+=`<section class="soc"><div class="soc-h"><h2><span class="soc-tag">ГЕО</span>${esc(g)}</h2><span class="meta">${n} РК працюють · ${nSoc} соц акк.</span></div>
+    <div class="tbl" style="padding-top:10px"><table><thead><tr><th>Соц аккаунт</th><th>БМ</th><th>РК</th><th>Карта</th><th>Офер / ленд</th><th>Підхід</th><th>Сторінка</th><th>Силка</th></tr></thead><tbody>`+
+    gr.map(({s,b,rid,r})=>`<tr class="st-active" data-rk="${rid}" tabindex="0"><td><b>${esc(s.name||'Без назви')}</b></td><td>${esc(b.name||'Без назви')}</td><td><span class="code"><span class="dot"></span>${esc(r.code||'—')}</span></td><td class="mono">${r.accId?'•• '+esc(r.accId):''}</td><td class="offer">${esc(r.offer)}</td><td>${r.approach?`<span class="appr">${esc(r.approach)}</span>`:''}</td><td>${esc(r.page)}</td><td>${linkHtml(r.link)}</td></tr>`).join('')+
+    `</tbody></table></div></section>`;
+  }
   $('#main').innerHTML=h;
 }
 
@@ -598,6 +641,8 @@ function addSoc(){const id=uid();put('socs',id,{name:'Новий соц акка
 function addBm(sid){const id=uid();put('bms',id,{soc:sid,name:'Новий БМ',note:'',order:Date.now()});openDrawer('bms',id,true)}
 function addRk(bid){const n=rksOf(bid).reduce((m,[,r])=>Math.max(m,rkNum(r)===999?0:rkNum(r)),0)+1;const id=uid();
   put('rks',id,{bm:bid,code:'RK'+n,accId:'',status:'prep',offer:'',approach:'',link:'',cLink:'',creo:'',structure:'',notes:'',page:'',tasks:[],order:Date.now()});openDrawer('rks',id,true)}
+function moveBm(bid,d){const b=S.bms.get(bid);if(!b)return;const l=bmsOf(S.socs.has(b.soc)?b.soc:NONE);const i=l.findIndex(x=>x[0]===bid),j=i+d;if(i<0||j<0||j>=l.length)return;
+  [l[i],l[j]]=[l[j],l[i]];l.forEach(([id,x],n)=>{const o=(n+1)*1000;if(x.order!==o){const nv={...x,order:o};S.bms.set(id,nv);persist('bms',id,nv)}});render()}
 function toggleTask(rid,tid){const r=S.rks.get(rid);if(!r)return;patch('rks',rid,{tasks:(r.tasks||[]).map(t=>t.id===tid?{...t,done:!t.done}:{...t})})}
 let armed=null;
 function deleteOpen(btn){
@@ -617,14 +662,16 @@ document.addEventListener('click',e=>{
   const ds=t.dataset;
   if(ds.view){ui.view=ds.view;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===ui.view));render();return}
   if(ds.soc){ui.soc=ds.soc;render();return}
+  if(ds.geo){ui.geo=ds.geo;render();return}
   if(ds.status){ui.status=ds.status;render();return}
   if(ds.edit){const [c,i]=ds.edit.split(':');openDrawer(c,i);return}
+  if(ds.bmmove){const [b,d]=ds.bmmove.split(':');moveBm(b,+d);return}
   if(ds.addbm){addBm(ds.addbm);return}
   if(ds.addrk){addRk(ds.addrk);return}
   if(ds.rk){openDrawer('rks',ds.rk);return}
   if(ds.open){openDrawer('rks',ds.open);return}
   if(ds.icycle){const i=S.ideas.get(ds.icycle);const o=['new','work','done'];const n=o[(o.indexOf(i.status||'new')+1)%3];patch('ideas',ds.icycle,{status:n});toast('Статус: '+ISTAT[n]);return}
-  if(ds.cycle){const r=S.rks.get(ds.cycle);const order=['active','prep','stop'];const n=order[(order.indexOf(r.status||'prep')+1)%3];patch('rks',ds.cycle,{status:n});toast('Статус: '+STATUS[n]);return}
+  if(ds.cycle){const r=S.rks.get(ds.cycle);const order=['active','prep','pause','stop'];const n=order[(order.indexOf(r.status||'prep')+1)%order.length];patch('rks',ds.cycle,{status:n});toast('Статус: '+STATUS[n]);return}
   if(t.id==='themeBtn'){setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');return}
   if(ds.toggle){const [r,i]=ds.toggle.split(':');toggleTask(r,i);return}
   if(ds.kindswap){const r=S.rks.get(ui.open.id);patch('rks',ui.open.id,{tasks:(r.tasks||[]).map(x=>x.id===ds.kindswap?{...x,kind:isNote(x)?'task':'note',done:false}:{...x})});return}
@@ -691,3 +738,4 @@ render();
   }
 })();
 </script>
+
